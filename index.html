@@ -1,29 +1,28 @@
+```html
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Finanças Fácil - Gestão Partilhada</title>
-    
-    <!-- Configurações PWA embutidas para funcionar sem precisar de pastas no Android -->
+    <!-- PWA Meta Tags -->
     <meta name="theme-color" content="#4f46e5">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Finanças Fácil">
     <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2830/2830284.png">
-    <link rel="manifest" href='data:application/manifest+json,{"name":"Finan%C3%A7as%20F%C3%A1cil","short_name":"Finan%C3%A7as","start_url":".","display":"standalone","background_color":"#f8fafc","theme_color":"#4f46e5","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/2830/2830284.png","sizes":"512x512","type":"image/png"}]}'>
+    <link rel="manifest" href='data:application/manifest+json,{"name":"Finanças Fácil","short_name":"Finanças","start_url":".","display":"standalone","background_color":"#f8fafc","theme_color":"#4f46e5","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/2830/2830284.png","sizes":"512x512","type":"image/png"}]}'>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
             background-color: #f8fafc;
+            color: #0f172a;
         }
         ::-webkit-scrollbar {
             width: 6px;
@@ -41,22 +40,28 @@
         }
     </style>
 </head>
-<body class="text-slate-800 antialiased pb-24 md:pb-12">
+<body class="antialiased min-h-screen flex flex-col">
 
-    <!-- Cabeçalho -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <!-- Notificação Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-3 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium">
+        <i id="toast-icon" class="ph-fill ph-check-circle text-emerald-400 text-lg"></i>
+        <span id="toast-msg">Operação realizada!</span>
+    </div>
+
+    <!-- Cabeçalho Minimalista -->
+    <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm shadow-indigo-200">
                     <i class="ph-bold ph-wallet text-xl"></i>
                 </div>
                 <div>
-                    <h1 class="font-bold text-lg text-slate-900 leading-tight">Finanças<span class="text-indigo-600">Fácil</span></h1>
+                    <h1 class="font-bold text-slate-900 text-lg leading-tight tracking-tight">Finanças<span class="text-indigo-600">Fácil</span></h1>
                     <span class="text-[11px] font-medium text-slate-400">Controle inteligente</span>
                 </div>
             </div>
 
-            <!-- Botão Ação Rápida Desktop e Partilha -->
+            <!-- Botões Partilha e Nova Movimentação -->
             <div class="flex items-center gap-2 sm:gap-3">
                 <button onclick="openModal('modal-partilha')" class="bg-slate-100 hover:bg-slate-200 active:scale-95 transition-all text-slate-700 px-3.5 py-2.5 rounded-xl font-medium text-sm flex items-center gap-2" title="Partilhar Carteira">
                     <i class="ph-bold ph-users-three text-indigo-600 text-lg"></i>
@@ -73,68 +78,68 @@
     </header>
 
     <!-- Conteúdo Principal -->
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
 
-        <!-- Cartões de Resumo (Dashboard) -->
+        <!-- Cards de Resumo (KPIs) -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <!-- Saldo Atual -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
-                <div class="flex items-center justify-between text-slate-500 mb-3">
-                    <span class="text-sm font-medium">Saldo Disponível</span>
-                    <div class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-xs flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Saldo Disponível</span>
+                    <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
                         <i class="ph-bold ph-bank text-lg"></i>
                     </div>
                 </div>
-                <div>
-                    <h2 id="dash-saldo" class="text-2xl font-bold text-slate-900">€ 0,00</h2>
+                <div class="mt-3">
+                    <h2 id="kpi-saldo" class="text-2xl font-bold text-slate-900 tracking-tight">0,00 €</h2>
                     <p class="text-xs text-slate-400 mt-1">Receitas menos despesas pagas</p>
                 </div>
             </div>
 
-            <!-- Receitas do Mês -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
-                <div class="flex items-center justify-between text-slate-500 mb-3">
-                    <span class="text-sm font-medium">Total Receitas</span>
-                    <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <!-- Receitas -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-xs flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Receitas</span>
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
                         <i class="ph-bold ph-trend-up text-lg"></i>
                     </div>
                 </div>
-                <div>
-                    <h2 id="dash-receitas" class="text-2xl font-bold text-emerald-600">€ 0,00</h2>
+                <div class="mt-3">
+                    <h2 id="kpi-receitas" class="text-2xl font-bold text-emerald-600 tracking-tight">0,00 €</h2>
                     <p class="text-xs text-slate-400 mt-1">Entradas registadas</p>
                 </div>
             </div>
 
-            <!-- Despesas Pagas -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
-                <div class="flex items-center justify-between text-slate-500 mb-3">
-                    <span class="text-sm font-medium">Total Despesas</span>
-                    <div class="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+            <!-- Despesas -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-xs flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Despesas</span>
+                    <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
                         <i class="ph-bold ph-trend-down text-lg"></i>
                     </div>
                 </div>
-                <div>
-                    <h2 id="dash-despesas" class="text-2xl font-bold text-rose-600">€ 0,00</h2>
+                <div class="mt-3">
+                    <h2 id="kpi-despesas" class="text-2xl font-bold text-rose-600 tracking-tight">0,00 €</h2>
                     <p class="text-xs text-slate-400 mt-1">Gastos efetivados</p>
                 </div>
             </div>
 
-            <!-- Total Guardado em Poupança -->
-            <div class="bg-gradient-to-br from-amber-500 to-orange-500 p-5 rounded-2xl text-white shadow-md shadow-orange-200/60 flex flex-col justify-between">
-                <div class="flex items-center justify-between text-amber-100 mb-3">
-                    <span class="text-sm font-medium">Total em Poupança</span>
-                    <div class="w-9 h-9 rounded-lg bg-white/20 text-white flex items-center justify-center">
+            <!-- Poupança Total -->
+            <div class="bg-gradient-to-br from-amber-500 to-orange-500 p-5 rounded-2xl text-white shadow-sm shadow-amber-200 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-amber-100">Total em Poupança</span>
+                    <div class="w-8 h-8 rounded-lg bg-white/20 text-white flex items-center justify-center">
                         <i class="ph-bold ph-piggy-bank text-lg"></i>
                     </div>
                 </div>
-                <div>
-                    <h2 id="dash-poupanca" class="text-2xl font-bold">€ 0,00</h2>
+                <div class="mt-3">
+                    <h2 id="kpi-poupanca" class="text-2xl font-bold tracking-tight">0,00 €</h2>
                     <p class="text-xs text-amber-100 mt-1">Acumulado nos cofrinhos</p>
                 </div>
             </div>
         </section>
 
-        <!-- Navegação Rápida (Abas Mobile / Filtro Visual) -->
+        <!-- Navegação por Abas -->
         <div class="flex gap-2 overflow-x-auto pb-1">
             <button onclick="switchTab('tudo')" id="tab-tudo" class="tab-btn bg-slate-900 text-white px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
                 Visão Geral
@@ -147,103 +152,85 @@
             </button>
         </div>
 
-        <!-- Grid Principal: Esquerda (Contas a Vir + Histórico) | Direita (Poupança + Categorias) -->
+        <!-- Grid Principal: 2 Colunas -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            
-            <!-- Coluna Esquerda (7 colunas) -->
+
+            <!-- Coluna Esquerda (Contas a Vir + Histórico) - 7 Colunas -->
             <div class="lg:col-span-7 space-y-6">
-                
-                <!-- Secção: Contas a Vir (Agendadas) -->
-                <div id="sec-contas" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="flex items-center gap-2">
-                            <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
-                                <i class="ph-bold ph-clock-countdown text-lg"></i>
+
+                <!-- Secção: Contas a Vir -->
+                <div id="sec-contas" class="bg-white rounded-2xl border border-slate-200/70 shadow-xs overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                                <i class="ph-bold ph-calendar-check text-lg"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-slate-900">Contas a Vir</h3>
-                                <p class="text-xs text-slate-500">Próximos vencimentos pendentes</p>
+                                <h3 class="font-bold text-slate-900 text-base">Contas a Vir</h3>
+                                <p class="text-xs text-slate-400">Pagamentos futuros agendados</p>
                             </div>
                         </div>
                         <button onclick="openModal('modal-conta')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1">
-                            <i class="ph-bold ph-plus"></i> Agendar Conta
+                            <i class="ph-bold ph-plus"></i> Agendar
                         </button>
                     </div>
 
-                    <!-- Resumo rápido de contas a pagar -->
-                    <div class="bg-slate-50 rounded-xl p-3 mb-4 flex items-center justify-between border border-slate-100">
-                        <span class="text-xs font-medium text-slate-600">Total previsto a pagar:</span>
-                        <span id="total-a-pagar" class="text-sm font-bold text-amber-600">€ 0,00</span>
-                    </div>
-
-                    <div id="lista-contas" class="space-y-3">
-                        <!-- Preenchido via JS -->
+                    <div id="lista-contas" class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+                        <!-- Renderizado via JS -->
                     </div>
                 </div>
 
                 <!-- Secção: Histórico de Movimentações -->
-                <div id="sec-historico" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="flex items-center gap-2">
-                            <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
-                                <i class="ph-bold ph-list-dashes text-lg"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-slate-900">Últimas Movimentações</h3>
-                                <p class="text-xs text-slate-500">Separadas por cores de categoria</p>
-                            </div>
+                <div id="sec-historico" class="bg-white rounded-2xl border border-slate-200/70 shadow-xs overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">Movimentações Recentes</h3>
+                            <p class="text-xs text-slate-400">Histórico detalhado por categoria</p>
                         </div>
-                        <select id="filtro-categoria" onchange="renderAll()" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-600 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <option value="todas">Todas as categorias</option>
+                        <select id="filtro-categoria" onchange="renderAll()" class="text-xs font-medium bg-slate-50 border border-slate-200 text-slate-600 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="todas">Todas as Categorias</option>
                         </select>
                     </div>
 
-                    <div id="lista-transacoes" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
-                        <!-- Preenchido via JS -->
+                    <div id="lista-transacoes" class="divide-y divide-slate-100 max-h-[420px] overflow-y-auto">
+                        <!-- Renderizado via JS -->
                     </div>
                 </div>
 
             </div>
 
-            <!-- Coluna Direita (5 colunas) -->
+            <!-- Coluna Direita (Poupança & Resumo por Cores) - 5 Colunas -->
             <div class="lg:col-span-5 space-y-6">
-                
-                <!-- Secção: Poupança & Cofrinhos -->
-                <div id="sec-poupanca" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="flex items-center gap-2">
-                            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
-                                <i class="ph-bold ph-piggy-bank text-lg"></i>
+
+                <!-- Secção: Poupança e Cofrinhos -->
+                <div id="sec-poupanca" class="bg-white rounded-2xl border border-slate-200/70 shadow-xs overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <i class="ph-bold ph-coins text-lg"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-slate-900">Minha Poupança</h3>
-                                <p class="text-xs text-slate-500">Objetivos e reservas</p>
+                                <h3 class="font-bold text-slate-900 text-base">Minha Poupança</h3>
+                                <p class="text-xs text-slate-400">Metas e reservas financeiras</p>
                             </div>
                         </div>
-                        <button onclick="openModal('modal-meta')" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1">
+                        <button onclick="openModal('modal-meta')" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1">
                             <i class="ph-bold ph-plus"></i> Nova Meta
                         </button>
                     </div>
 
-                    <div id="lista-metas" class="space-y-4">
-                        <!-- Preenchido via JS -->
+                    <div id="lista-metas" class="p-5 space-y-4">
+                        <!-- Renderizado via JS -->
                     </div>
                 </div>
 
-                <!-- Secção: Gastos por Categoria (Visual Dinâmico por Cores) -->
-                <div id="sec-categorias" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
-                    <div class="flex items-center gap-2 mb-4">
-                        <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center">
-                            <i class="ph-bold ph-chart-pie-slice text-lg"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-slate-900">Gastos por Categoria</h3>
-                            <p class="text-xs text-slate-500">Distribuição visual das despesas</p>
-                        </div>
-                    </div>
-
-                    <div id="resumo-categorias" class="space-y-3.5">
-                        <!-- Preenchido via JS -->
+                <!-- Secção: Gastos por Categoria (Diferenciação Visual por Cores) -->
+                <div id="sec-categorias" class="bg-white rounded-2xl border border-slate-200/70 shadow-xs p-5">
+                    <h3 class="font-bold text-slate-900 text-base mb-1">Despesas por Categoria</h3>
+                    <p class="text-xs text-slate-400 mb-4">Distribuição visual dos seus gastos</p>
+                    
+                    <div id="lista-categorias-resumo" class="space-y-3.5">
+                        <!-- Renderizado via JS -->
                     </div>
                 </div>
 
@@ -251,28 +238,22 @@
         </div>
     </main>
 
-    <!-- Notificação Toast -->
-    <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:w-80 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg transform translate-y-24 opacity-0 transition-all duration-300 z-50 flex items-center gap-3 text-sm font-medium">
-        <i id="toast-icon" class="ph-fill ph-check-circle text-emerald-400 text-xl"></i>
-        <span id="toast-msg">Ação concluída!</span>
-    </div>
-
     <!-- ========================================== -->
-    <!-- MODAIS INTERATIVOS                         -->
+    <!-- MODAIS DE CRIAÇÃO E EDIÇÃO                 -->
     <!-- ========================================== -->
 
-    <!-- Modal 1: Nova Movimentação (Receita ou Despesa) -->
+    <!-- Modal 1: Nova / Editar Movimentação (Receita ou Despesa) -->
     <div id="modal-transacao" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade-in">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
             <div class="flex justify-between items-center mb-5">
-                <h3 class="text-lg font-bold text-slate-900">Nova Movimentação</h3>
+                <h3 id="modal-transacao-titulo" class="text-lg font-bold text-slate-900">Nova Movimentação</h3>
                 <button onclick="closeModal('modal-transacao')" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100">
                     <i class="ph-bold ph-x text-lg"></i>
                 </button>
             </div>
 
             <form onsubmit="handleAddTransacao(event)" class="space-y-4">
-                <!-- Seletor Tipo -->
+                <input type="hidden" id="trans-edit-id">
                 <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
                     <label class="cursor-pointer">
                         <input type="radio" name="tipo" value="despesa" checked onchange="updateCategoryOptions()" class="peer hidden">
@@ -307,28 +288,28 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria (Cor)</label>
                     <select id="trans-categoria" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm bg-white">
-                        <!-- Preenchido via JS -->
                     </select>
                 </div>
 
-                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl shadow-md shadow-indigo-200 transition-all mt-2">
+                <button type="submit" id="btn-submit-transacao" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl shadow-md shadow-indigo-200 transition-all mt-2">
                     Guardar Movimentação
                 </button>
             </form>
         </div>
     </div>
 
-    <!-- Modal 2: Agendar Conta a Vir -->
+    <!-- Modal 2: Agendar / Editar Conta a Vir -->
     <div id="modal-conta" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
             <div class="flex justify-between items-center mb-5">
-                <h3 class="text-lg font-bold text-slate-900">Agendar Conta a Vir</h3>
+                <h3 id="modal-conta-titulo" class="text-lg font-bold text-slate-900">Agendar Conta a Vir</h3>
                 <button onclick="closeModal('modal-conta')" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100">
                     <i class="ph-bold ph-x text-lg"></i>
                 </button>
             </div>
 
             <form onsubmit="handleAddConta(event)" class="space-y-4">
+                <input type="hidden" id="conta-edit-id">
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Nome da Conta</label>
                     <input type="text" id="conta-desc" required placeholder="Ex: Aluguer, Luz, Internet..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
@@ -348,28 +329,28 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria</label>
                     <select id="conta-categoria" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm bg-white">
-                        <!-- Preenchido via JS -->
                     </select>
                 </div>
 
-                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold py-3 rounded-xl shadow-md shadow-amber-200 transition-all mt-2">
+                <button type="submit" id="btn-submit-conta" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold py-3 rounded-xl shadow-md shadow-amber-200 transition-all mt-2">
                     Adicionar às Contas a Vir
                 </button>
             </form>
         </div>
     </div>
 
-    <!-- Modal 3: Nova Meta de Poupança -->
+    <!-- Modal 3: Nova / Editar Meta de Poupança -->
     <div id="modal-meta" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
             <div class="flex justify-between items-center mb-5">
-                <h3 class="text-lg font-bold text-slate-900">Criar Cofrinho / Meta</h3>
+                <h3 id="modal-meta-titulo" class="text-lg font-bold text-slate-900">Criar Cofrinho / Meta</h3>
                 <button onclick="closeModal('modal-meta')" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100">
                     <i class="ph-bold ph-x text-lg"></i>
                 </button>
             </div>
 
             <form onsubmit="handleAddMeta(event)" class="space-y-4">
+                <input type="hidden" id="meta-edit-id">
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Objetivo</label>
                     <input type="text" id="meta-nome" required placeholder="Ex: Reserva de Emergência, Viagem..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
@@ -381,7 +362,7 @@
                         <input type="number" id="meta-alvo" step="0.01" min="1" required placeholder="1000,00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-semibold">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Depósito Inicial (€)</label>
+                        <label id="label-meta-inicial" class="block text-xs font-semibold text-slate-600 mb-1">Depósito Inicial (€)</label>
                         <input type="number" id="meta-inicial" step="0.01" min="0" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
                     </div>
                 </div>
@@ -408,7 +389,7 @@
                     </div>
                 </div>
 
-                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl shadow-md shadow-emerald-200 transition-all mt-2">
+                <button type="submit" id="btn-submit-meta" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl shadow-md shadow-emerald-200 transition-all mt-2">
                     Criar Cofrinho
                 </button>
             </form>
@@ -419,18 +400,17 @@
     <div id="modal-deposito" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl">
             <div class="flex justify-between items-center mb-4">
-                <h3 id="deposito-titulo" class="text-lg font-bold text-slate-900">Guardar na Poupança</h3>
+                <h3 id="deposito-titulo" class="text-lg font-bold text-slate-900">Guardar Dinheiro</h3>
                 <button onclick="closeModal('modal-deposito')" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100">
                     <i class="ph-bold ph-x text-lg"></i>
                 </button>
             </div>
-            <p class="text-xs text-slate-500 mb-4">O valor guardado será descontado do seu saldo disponível e somado a este objetivo.</p>
-
+            <p class="text-xs text-slate-500 mb-4">O valor guardado será descontado do seu Saldo Disponível e somado à sua meta.</p>
             <form onsubmit="handleDepositoMeta(event)" class="space-y-4">
                 <input type="hidden" id="deposito-meta-id">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Quanto deseja guardar? (€)</label>
-                    <input type="number" id="deposito-valor" step="0.01" min="0.01" required placeholder="50,00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-lg font-bold text-emerald-700">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Valor a Guardar (€)</label>
+                    <input type="number" id="deposito-valor" step="0.01" min="0.01" required placeholder="50,00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-base font-bold">
                 </div>
                 <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl shadow-md transition-all">
                     Confirmar Depósito
@@ -439,7 +419,7 @@
         </div>
     </div>
 
-    <!-- Modal 5: Partilhar Carteira (Sincronização entre dispositivos) -->
+    <!-- Modal 5: Partilhar Carteira e Zerar Dados -->
     <div id="modal-partilha" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
             <div class="flex justify-between items-center mb-4">
@@ -480,6 +460,13 @@
                     </div>
                 </form>
             </div>
+
+            <!-- Botão para Zerar Todos os Dados -->
+            <div class="border-t border-slate-100 mt-5 pt-4">
+                <button type="button" onclick="zerarCarteira()" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors">
+                    <i class="ph-bold ph-trash"></i> Apagar Todos os Dados e Começar do Zero
+                </button>
+            </div>
         </div>
     </div>
 
@@ -503,7 +490,7 @@
             poupanca:    { nome: 'Poupança',         corBg: 'bg-amber-100',   corText: 'text-amber-700',   corBar: 'bg-amber-500',   icon: 'ph-piggy-bank',     tipo: 'despesa' }
         };
 
-        // Dados Iniciais Padrão
+        // Dados Iniciais Padrão (pode apagar tudo a qualquer momento)
         function getDefaultData() {
             return {
                 transacoes: [
@@ -537,25 +524,24 @@
             window.location.hash = walletId;
         }
 
-        // Configuração do seu projeto Firebase já integrada
-        const userFirebaseConfig = {
-            apiKey: "AIzaSyAFK7jkDGmvXh6vkCOu1FHUD7qxcHZNZ2Q",
-            authDomain: "financasfacil-eee3c.firebaseapp.com",
-            projectId: "financasfacil-eee3c",
-            storageBucket: "financasfacil-eee3c.firebasestorage.app",
-            messagingSenderId: "616753026347",
-            appId: "1:616753026347:web:eaf3a8c85b61548ff7616e"
-        };
-
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'financasfacil-prod';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'financas-facil-app';
 
         // Inicialização da Base de Dados na Nuvem
         async function initCloudSync() {
             try {
-                const firebaseConfig = typeof __firebase_config !== 'undefined' 
-                    ? JSON.parse(__firebase_config) 
-                    : userFirebaseConfig;
+                if (typeof __firebase_config === 'undefined') {
+                    // Fallback para armazenamento local se não houver Firebase configurado
+                    const savedLocal = localStorage.getItem('financas_facil_' + walletId);
+                    if (savedLocal) {
+                        appData = JSON.parse(savedLocal);
+                    }
+                    document.getElementById('sync-status').className = 'w-2 h-2 rounded-full bg-amber-400';
+                    document.getElementById('sync-status').title = 'Modo Local';
+                    renderAll();
+                    return;
+                }
 
+                const firebaseConfig = JSON.parse(__firebase_config);
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
@@ -578,13 +564,18 @@
 
         // Conecta e escuta alterações em tempo real na carteira partilhada
         function connectToWallet(targetWalletId) {
-            if (!db || !currentUser) return;
-
-            if (unsubscribeWallet) unsubscribeWallet();
-
             walletId = targetWalletId;
             window.location.hash = walletId;
             document.getElementById('display-wallet-id').value = walletId;
+
+            if (!db || !currentUser) {
+                const savedLocal = localStorage.getItem('financas_facil_' + walletId);
+                if (savedLocal) appData = JSON.parse(savedLocal);
+                renderAll();
+                return;
+            }
+
+            if (unsubscribeWallet) unsubscribeWallet();
 
             const walletRef = doc(db, 'artifacts', appId, 'public', 'data', 'carteiras_partilhadas', walletId);
 
@@ -612,6 +603,10 @@
 
         async function saveData() {
             renderAll();
+            try {
+                localStorage.setItem('financas_facil_' + walletId, JSON.stringify(appData));
+            } catch (e) {}
+
             if (!db || !currentUser) return;
 
             try {
@@ -634,36 +629,32 @@
             return d.toISOString().split('T')[0];
         }
 
-        function formatMoney(value) {
-            return value.toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' });
+        // Formatação Monetária (€)
+        function formatMoney(val) {
+            return Number(val || 0).toFixed(2).replace('.', ',') + ' €';
         }
 
+        // Formatação de Data Amigável
         function formatDate(dateStr) {
-            const [year, month, day] = dateStr.split('-');
-            return `${day}/${month}/${year}`;
+            if (!dateStr) return '';
+            const [y, m, d] = dateStr.split('-');
+            return `${d}/${m}/${y}`;
         }
 
-        function getDaysUntil(dateStr) {
-            const today = new Date();
-            today.setHours(0,0,0,0);
-            const target = new Date(dateStr + 'T00:00:00');
-            const diffTime = target - today;
-            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        }
-
+        // Notificação Toast
         function showToast(msg, type = 'success') {
             const toast = document.getElementById('toast');
             const toastMsg = document.getElementById('toast-msg');
             const toastIcon = document.getElementById('toast-icon');
-
+            
             toastMsg.textContent = msg;
             toastIcon.className = type === 'success' 
-                ? 'ph-fill ph-check-circle text-emerald-400 text-xl' 
-                : 'ph-fill ph-warning-circle text-amber-400 text-xl';
+                ? 'ph-fill ph-check-circle text-emerald-400 text-lg' 
+                : 'ph-fill ph-warning-circle text-amber-400 text-lg';
 
-            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.remove('translate-y-20', 'opacity-0');
             setTimeout(() => {
-                toast.classList.add('translate-y-24', 'opacity-0');
+                toast.classList.add('translate-y-20', 'opacity-0');
             }, 3000);
         }
 
@@ -675,11 +666,32 @@
 
             const today = new Date().toISOString().split('T')[0];
             if(id === 'modal-transacao') {
+                document.getElementById('trans-edit-id').value = '';
+                document.getElementById('modal-transacao-titulo').textContent = 'Nova Movimentação';
+                document.getElementById('btn-submit-transacao').textContent = 'Guardar Movimentação';
+                document.getElementById('trans-desc').value = '';
+                document.getElementById('trans-valor').value = '';
                 document.getElementById('trans-data').value = today;
+                document.querySelector('input[name="tipo"][value="despesa"]').checked = true;
                 updateCategoryOptions();
             }
             if(id === 'modal-conta') {
+                document.getElementById('conta-edit-id').value = '';
+                document.getElementById('modal-conta-titulo').textContent = 'Agendar Conta a Vir';
+                document.getElementById('btn-submit-conta').textContent = 'Adicionar às Contas a Vir';
+                document.getElementById('conta-desc').value = '';
+                document.getElementById('conta-valor').value = '';
                 document.getElementById('conta-data').value = today;
+            }
+            if(id === 'modal-meta') {
+                document.getElementById('meta-edit-id').value = '';
+                document.getElementById('modal-meta-titulo').textContent = 'Criar Cofrinho / Meta';
+                document.getElementById('btn-submit-meta').textContent = 'Criar Cofrinho';
+                document.getElementById('label-meta-inicial').textContent = 'Depósito Inicial (€)';
+                document.getElementById('meta-nome').value = '';
+                document.getElementById('meta-alvo').value = '';
+                document.getElementById('meta-inicial').value = '0';
+                document.querySelector('input[name="meta-cor"][value="emerald"]').checked = true;
             }
             if(id === 'modal-partilha') {
                 document.getElementById('display-wallet-id').value = walletId;
@@ -692,11 +704,12 @@
             modal.classList.remove('flex');
         };
 
-        // Funções de Partilha de Carteira
+        // Funções de Partilha e Limpeza de Carteira
         window.copiarCodigoCarteira = function() {
             const input = document.getElementById('display-wallet-id');
             input.select();
             input.setSelectionRange(0, 99999);
+            navigator.clipboard?.writeText(input.value).catch(() => {});
             document.execCommand('copy');
             showToast('Código da carteira copiado! Envie para a outra pessoa.');
         };
@@ -712,13 +725,25 @@
             showToast('Conectado à carteira partilhada!');
         };
 
+        window.zerarCarteira = function() {
+            appData = {
+                transacoes: [],
+                contasAVir: [],
+                metas: []
+            };
+            closeModal('modal-partilha');
+            saveData();
+            showToast('Todos os dados foram apagados! Carteira zerada.');
+        };
+
+        // Atualiza opções de categoria baseado no tipo (Receita ou Despesa)
         window.updateCategoryOptions = function() {
             const tipo = document.querySelector('input[name="tipo"]:checked').value;
             const select = document.getElementById('trans-categoria');
             select.innerHTML = '';
 
             Object.entries(CATEGORIAS).forEach(([key, cat]) => {
-                if (cat.tipo === tipo && key !== 'poupanca') {
+                if (cat.tipo === tipo) {
                     const opt = document.createElement('option');
                     opt.value = key;
                     opt.textContent = cat.nome;
@@ -727,51 +752,85 @@
             });
         };
 
+        // Popula selects de filtro e contas a vir
         function initSelects() {
-            const filtro = document.getElementById('filtro-categoria');
-            Object.entries(CATEGORIAS).forEach(([key, cat]) => {
-                const opt = document.createElement('option');
-                opt.value = key;
-                opt.textContent = cat.nome;
-                filtro.appendChild(opt);
-            });
+            const filtroSelect = document.getElementById('filtro-categoria');
+            const contaSelect = document.getElementById('conta-categoria');
 
-            const contaCat = document.getElementById('conta-categoria');
             Object.entries(CATEGORIAS).forEach(([key, cat]) => {
+                const opt1 = document.createElement('option');
+                opt1.value = key;
+                opt1.textContent = cat.nome;
+                filtroSelect.appendChild(opt1);
+
                 if (cat.tipo === 'despesa' && key !== 'poupanca') {
-                    const opt = document.createElement('option');
-                    opt.value = key;
-                    opt.textContent = cat.nome;
-                    contaCat.appendChild(opt);
+                    const opt2 = document.createElement('option');
+                    opt2.value = key;
+                    opt2.textContent = cat.nome;
+                    contaSelect.appendChild(opt2);
                 }
             });
         }
 
         // ==========================================
-        // HANDLERS DE AÇÕES DO USUÁRIO
+        // HANDLERS DE AÇÕES DO USUÁRIO (CRIAR, EDITAR E APAGAR)
         // ==========================================
+
+        window.editTransacao = function(id) {
+            const t = appData.transacoes.find(item => item.id === id);
+            if (!t) return;
+
+            openModal('modal-transacao');
+            document.getElementById('trans-edit-id').value = t.id;
+            document.getElementById('modal-transacao-titulo').textContent = 'Editar Movimentação';
+            document.getElementById('btn-submit-transacao').textContent = 'Guardar Alterações';
+
+            document.querySelector(`input[name="tipo"][value="${t.tipo}"]`).checked = true;
+            updateCategoryOptions();
+
+            document.getElementById('trans-desc').value = t.desc;
+            document.getElementById('trans-valor').value = t.valor;
+            document.getElementById('trans-data').value = t.data;
+            document.getElementById('trans-categoria').value = t.categoria;
+        };
 
         window.handleAddTransacao = function(e) {
             e.preventDefault();
+            const editId = document.getElementById('trans-edit-id').value;
             const tipo = document.querySelector('input[name="tipo"]:checked').value;
             const desc = document.getElementById('trans-desc').value.trim();
             const valor = parseFloat(document.getElementById('trans-valor').value);
             const data = document.getElementById('trans-data').value;
             const categoria = document.getElementById('trans-categoria').value;
 
-            appData.transacoes.unshift({
-                id: Date.now(),
-                desc,
-                valor,
-                tipo,
-                categoria,
-                data
-            });
+            if (editId) {
+                const index = appData.transacoes.findIndex(t => t.id === parseInt(editId));
+                if (index !== -1) {
+                    appData.transacoes[index] = {
+                        ...appData.transacoes[index],
+                        desc,
+                        valor,
+                        tipo,
+                        categoria,
+                        data
+                    };
+                }
+                showToast('Movimentação atualizada!');
+            } else {
+                appData.transacoes.unshift({
+                    id: Date.now(),
+                    desc,
+                    valor,
+                    tipo,
+                    categoria,
+                    data
+                });
+                showToast(tipo === 'receita' ? 'Receita adicionada!' : 'Despesa registada!');
+            }
 
             e.target.reset();
             closeModal('modal-transacao');
             saveData();
-            showToast(tipo === 'receita' ? 'Receita adicionada!' : 'Despesa registada!');
         };
 
         window.deleteTransacao = function(id) {
@@ -780,27 +839,57 @@
             showToast('Movimentação removida.');
         };
 
+        window.editConta = function(id) {
+            const c = appData.contasAVir.find(item => item.id === id);
+            if (!c) return;
+
+            openModal('modal-conta');
+            document.getElementById('conta-edit-id').value = c.id;
+            document.getElementById('modal-conta-titulo').textContent = 'Editar Conta a Vir';
+            document.getElementById('btn-submit-conta').textContent = 'Guardar Alterações';
+
+            document.getElementById('conta-desc').value = c.desc;
+            document.getElementById('conta-valor').value = c.valor;
+            document.getElementById('conta-data').value = c.vencimento;
+            document.getElementById('conta-categoria').value = c.categoria;
+        };
+
         window.handleAddConta = function(e) {
             e.preventDefault();
+            const editId = document.getElementById('conta-edit-id').value;
             const desc = document.getElementById('conta-desc').value.trim();
             const valor = parseFloat(document.getElementById('conta-valor').value);
             const vencimento = document.getElementById('conta-data').value;
             const categoria = document.getElementById('conta-categoria').value;
 
-            appData.contasAVir.push({
-                id: Date.now(),
-                desc,
-                valor,
-                vencimento,
-                categoria
-            });
+            if (editId) {
+                const index = appData.contasAVir.findIndex(c => c.id === parseInt(editId));
+                if (index !== -1) {
+                    appData.contasAVir[index] = {
+                        ...appData.contasAVir[index],
+                        desc,
+                        valor,
+                        vencimento,
+                        categoria
+                    };
+                }
+                showToast('Conta a vir atualizada!');
+            } else {
+                appData.contasAVir.push({
+                    id: Date.now(),
+                    desc,
+                    valor,
+                    vencimento,
+                    categoria
+                });
+                showToast('Conta agendada com sucesso!');
+            }
 
             appData.contasAVir.sort((a, b) => new Date(a.vencimento) - new Date(b.vencimento));
 
             e.target.reset();
             closeModal('modal-conta');
             saveData();
-            showToast('Conta agendada com sucesso!');
         };
 
         window.pagarConta = function(id) {
@@ -828,36 +917,74 @@
             showToast('Agendamento removido.');
         };
 
+        window.editMeta = function(id) {
+            const m = appData.metas.find(item => item.id === id);
+            if (!m) return;
+
+            openModal('modal-meta');
+            document.getElementById('meta-edit-id').value = m.id;
+            document.getElementById('modal-meta-titulo').textContent = 'Editar Cofrinho / Meta';
+            document.getElementById('btn-submit-meta').textContent = 'Guardar Alterações';
+            document.getElementById('label-meta-inicial').textContent = 'Valor Guardado Atual (€)';
+
+            document.getElementById('meta-nome').value = m.nome;
+            document.getElementById('meta-alvo').value = m.alvo;
+            document.getElementById('meta-inicial').value = m.atual;
+            const radioCor = document.querySelector(`input[name="meta-cor"][value="${m.cor}"]`);
+            if (radioCor) radioCor.checked = true;
+        };
+
         window.handleAddMeta = function(e) {
             e.preventDefault();
+            const editId = document.getElementById('meta-edit-id').value;
             const nome = document.getElementById('meta-nome').value.trim();
             const alvo = parseFloat(document.getElementById('meta-alvo').value);
-            const inicial = parseFloat(document.getElementById('meta-inicial').value) || 0;
+            const valorCampo = parseFloat(document.getElementById('meta-inicial').value) || 0;
             const cor = document.querySelector('input[name="meta-cor"]:checked').value;
 
-            appData.metas.push({
-                id: Date.now(),
-                nome,
-                atual: inicial,
-                alvo,
-                cor
-            });
-
-            if (inicial > 0) {
-                appData.transacoes.unshift({
-                    id: Date.now() + 1,
-                    desc: `Poupança: ${nome}`,
-                    valor: inicial,
-                    tipo: 'despesa',
-                    categoria: 'poupanca',
-                    data: new Date().toISOString().split('T')[0]
+            if (editId) {
+                const index = appData.metas.findIndex(m => m.id === parseInt(editId));
+                if (index !== -1) {
+                    appData.metas[index] = {
+                        ...appData.metas[index],
+                        nome,
+                        alvo,
+                        atual: valorCampo,
+                        cor
+                    };
+                }
+                showToast('Cofrinho atualizado!');
+            } else {
+                appData.metas.push({
+                    id: Date.now(),
+                    nome,
+                    atual: valorCampo,
+                    alvo,
+                    cor
                 });
+
+                if (valorCampo > 0) {
+                    appData.transacoes.unshift({
+                        id: Date.now() + 1,
+                        desc: `Poupança: ${nome}`,
+                        valor: valorCampo,
+                        tipo: 'despesa',
+                        categoria: 'poupanca',
+                        data: new Date().toISOString().split('T')[0]
+                    });
+                }
+                showToast('Novo cofrinho criado!');
             }
 
             e.target.reset();
             closeModal('modal-meta');
             saveData();
-            showToast('Novo cofrinho criado!');
+        };
+
+        window.deleteMeta = function(id) {
+            appData.metas = appData.metas.filter(m => m.id !== id);
+            saveData();
+            showToast('Cofrinho removido da poupança.');
         };
 
         window.openDepositoModal = function(id, nome) {
@@ -896,82 +1023,82 @@
         // ==========================================
 
         window.renderAll = function() {
-            const totalReceitas = appData.transacoes
-                .filter(t => t.tipo === 'receita')
-                .reduce((acc, t) => acc + t.valor, 0);
-
-            const totalDespesas = appData.transacoes
-                .filter(t => t.tipo === 'despesa')
-                .reduce((acc, t) => acc + t.valor, 0);
-
-            const saldoDisponivel = totalReceitas - totalDespesas;
-
-            const totalPoupanca = appData.metas
-                .reduce((acc, m) => acc + m.atual, 0);
-
-            document.getElementById('dash-saldo').textContent = formatMoney(saldoDisponivel);
-            document.getElementById('dash-saldo').className = `text-2xl font-bold ${saldoDisponivel < 0 ? 'text-rose-600' : 'text-slate-900'}`;
-            document.getElementById('dash-receitas').textContent = formatMoney(totalReceitas);
-            document.getElementById('dash-despesas').textContent = formatMoney(totalDespesas);
-            document.getElementById('dash-poupanca').textContent = formatMoney(totalPoupanca);
-
+            renderKPIs();
             renderContasAVir();
             renderTransacoes();
             renderMetas();
-            renderResumoCategorias(totalDespesas);
+            renderCategoriasResumo();
         };
+
+        function renderKPIs() {
+            let receitas = 0;
+            let despesas = 0;
+
+            appData.transacoes.forEach(t => {
+                if (t.tipo === 'receita') receitas += t.valor;
+                else despesas += t.valor;
+            });
+
+            const saldo = receitas - despesas;
+            const totalPoupanca = appData.metas.reduce((acc, m) => acc + m.atual, 0);
+
+            const elSaldo = document.getElementById('kpi-saldo');
+            elSaldo.textContent = formatMoney(saldo);
+            elSaldo.className = `text-2xl font-bold tracking-tight ${saldo < 0 ? 'text-rose-600' : 'text-slate-900'}`;
+
+            document.getElementById('kpi-receitas').textContent = formatMoney(receitas);
+            document.getElementById('kpi-despesas').textContent = formatMoney(despesas);
+            document.getElementById('kpi-poupanca').textContent = formatMoney(totalPoupanca);
+        }
 
         function renderContasAVir() {
             const container = document.getElementById('lista-contas');
-            const totalAPagar = appData.contasAVir.reduce((acc, c) => acc + c.valor, 0);
-            document.getElementById('total-a-pagar').textContent = formatMoney(totalAPagar);
-
             if (appData.contasAVir.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-6 text-slate-400 text-sm">
-                        <i class="ph ph-check-circle text-3xl text-emerald-400 mb-1 block"></i>
-                        Nenhuma conta pendente agendada!
-                    </div>`;
+                container.innerHTML = `<div class="p-8 text-center text-slate-400 text-sm">Nenhuma conta pendente agendada. Tudo em dia!</div>`;
                 return;
             }
 
+            const hoje = new Date();
+            hoje.setHours(0,0,0,0);
+
             container.innerHTML = appData.contasAVir.map(conta => {
                 const cat = CATEGORIAS[conta.categoria] || CATEGORIAS.moradia;
-                const dias = getDaysUntil(conta.vencimento);
-                
-                let badgeVencimento = '';
-                if (dias < 0) {
-                    badgeVencimento = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700">Atrasada (${Math.abs(dias)}d)</span>`;
-                } else if (dias === 0) {
-                    badgeVencimento = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">Vence Hoje</span>`;
-                } else if (dias <= 5) {
-                    badgeVencimento = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700">Em ${dias} dias</span>`;
+                const vencDate = new Date(conta.vencimento + 'T00:00:00');
+                const diffDays = Math.ceil((vencDate - hoje) / (1000 * 60 * 60 * 24));
+
+                let badgeStatus = '';
+                if (diffDays < 0) {
+                    badgeStatus = `<span class="text-[11px] font-semibold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">Atrasada (${Math.abs(diffDays)}d)</span>`;
+                } else if (diffDays <= 5) {
+                    badgeStatus = `<span class="text-[11px] font-semibold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">Vence em ${diffDays === 0 ? 'hoje' : diffDays + 'd'}</span>`;
                 } else {
-                    badgeVencimento = `<span class="text-[11px] font-medium text-slate-400">${formatDate(conta.vencimento)}</span>`;
+                    badgeStatus = `<span class="text-[11px] font-medium text-slate-400">${formatDate(conta.vencimento)}</span>`;
                 }
 
                 return `
-                <div class="flex items-center justify-between p-3 rounded-xl border border-slate-100 hover:border-slate-200 bg-white transition-all gap-3">
+                <div class="p-4 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="w-10 h-10 rounded-xl ${cat.corBg} ${cat.corText} flex items-center justify-center shrink-0">
                             <i class="ph-bold ${cat.icon} text-lg"></i>
                         </div>
-                        <div class="truncate">
-                            <h4 class="font-semibold text-sm text-slate-800 truncate">${conta.desc}</h4>
+                        <div class="min-w-0">
+                            <h4 class="font-semibold text-slate-800 text-sm truncate">${conta.desc}</h4>
                             <div class="flex items-center gap-2 mt-0.5">
                                 <span class="text-[11px] font-medium ${cat.corText}">${cat.nome}</span>
                                 <span class="text-slate-300">•</span>
-                                ${badgeVencimento}
+                                ${badgeStatus}
                             </div>
                         </div>
                     </div>
-
-                    <div class="flex items-center gap-2 shrink-0">
+                    <div class="flex items-center gap-1 shrink-0">
                         <span class="font-bold text-sm text-slate-900 mr-1">${formatMoney(conta.valor)}</span>
                         <button onclick="pagarConta(${conta.id})" title="Marcar como Paga" class="bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1">
                             <i class="ph-bold ph-check"></i> Pagar
                         </button>
-                        <button onclick="deleteConta(${conta.id})" title="Remover" class="p-1.5 text-slate-300 hover:text-rose-500 rounded-lg transition-colors">
+                        <button onclick="editConta(${conta.id})" title="Editar Conta" class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                            <i class="ph-bold ph-pencil-simple"></i>
+                        </button>
+                        <button onclick="deleteConta(${conta.id})" title="Remover" class="p-1.5 text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-colors">
                             <i class="ph-bold ph-trash"></i>
                         </button>
                     </div>
@@ -988,7 +1115,7 @@
                 : appData.transacoes.filter(t => t.categoria === filtro);
 
             if (filtradas.length === 0) {
-                container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Nenhuma movimentação encontrada.</div>`;
+                container.innerHTML = `<div class="p-8 text-center text-slate-400 text-sm">Nenhuma movimentação encontrada para este filtro.</div>`;
                 return;
             }
 
@@ -997,25 +1124,27 @@
                 const isReceita = t.tipo === 'receita';
 
                 return `
-                <div class="flex items-center justify-between p-3 rounded-xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100 group">
+                <div class="p-4 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3 group">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="w-10 h-10 rounded-xl ${cat.corBg} ${cat.corText} flex items-center justify-center shrink-0">
                             <i class="ph-bold ${cat.icon} text-lg"></i>
                         </div>
-                        <div class="truncate">
-                            <h4 class="font-semibold text-sm text-slate-800 truncate">${t.desc}</h4>
+                        <div class="min-w-0">
+                            <h4 class="font-semibold text-slate-800 text-sm truncate">${t.desc}</h4>
                             <div class="flex items-center gap-2 mt-0.5">
                                 <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${cat.corBg} ${cat.corText}">${cat.nome}</span>
-                                <span class="text-[11px] text-slate-400">${formatDate(t.data)}</span>
+                                <span class="text-xs text-slate-400">${formatDate(t.data)}</span>
                             </div>
                         </div>
                     </div>
-
-                    <div class="flex items-center gap-2 shrink-0">
-                        <span class="font-bold text-sm ${isReceita ? 'text-emerald-600' : 'text-slate-800'}">
+                    <div class="flex items-center gap-1 shrink-0">
+                        <span class="font-bold text-sm mr-1 ${isReceita ? 'text-emerald-600' : 'text-slate-800'}">
                             ${isReceita ? '+' : '-'} ${formatMoney(t.valor)}
                         </span>
-                        <button onclick="deleteTransacao(${t.id})" class="opacity-100 sm:opacity-0 group-hover:opacity-100 p-1.5 text-slate-300 hover:text-rose-500 rounded-lg transition-all">
+                        <button onclick="editTransacao(${t.id})" title="Editar Movimentação" class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                            <i class="ph-bold ph-pencil-simple"></i>
+                        </button>
+                        <button onclick="deleteTransacao(${t.id})" title="Apagar Movimentação" class="p-1.5 text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-colors">
                             <i class="ph-bold ph-trash"></i>
                         </button>
                     </div>
@@ -1025,9 +1154,8 @@
 
         function renderMetas() {
             const container = document.getElementById('lista-metas');
-
             if (appData.metas.length === 0) {
-                container.innerHTML = `<div class="text-center py-6 text-slate-400 text-sm">Crie uma meta para começar a poupar!</div>`;
+                container.innerHTML = `<div class="text-center text-slate-400 text-sm py-4">Crie uma meta para começar a poupar!</div>`;
                 return;
             }
 
@@ -1039,52 +1167,61 @@
             };
 
             container.innerHTML = appData.metas.map(meta => {
-                const pct = Math.min(100, Math.round((meta.atual / meta.alvo) * 100));
                 const theme = colorMap[meta.cor] || colorMap.emerald;
+                const pct = Math.min(100, Math.round((meta.atual / meta.alvo) * 100));
 
                 return `
-                <div class="p-4 rounded-2xl border border-slate-100 bg-slate-50/60 space-y-3">
+                <div class="p-4 rounded-2xl border border-slate-100 bg-slate-50/50 space-y-2.5">
                     <div class="flex justify-between items-start gap-2">
-                        <div>
-                            <h4 class="font-bold text-sm text-slate-800">${meta.nome}</h4>
+                        <div class="min-w-0">
+                            <h4 class="font-bold text-slate-800 text-sm truncate">${meta.nome}</h4>
                             <p class="text-xs text-slate-500 mt-0.5">
-                                <strong class="text-slate-800">${formatMoney(meta.atual)}</strong> de ${formatMoney(meta.alvo)}
+                                <span class="font-bold text-slate-900">${formatMoney(meta.atual)}</span> de ${formatMoney(meta.alvo)}
                             </p>
                         </div>
-                        <button onclick="openDepositoModal(${meta.id}, '${meta.nome}')" class="${theme.bg} ${theme.text} hover:opacity-80 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-opacity flex items-center gap-1 shrink-0">
-                            <i class="ph-bold ph-plus"></i> Guardar
-                        </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="openDepositoModal(${meta.id}, '${meta.nome.replace(/'/g, "\\'")}')" class="${theme.bg} ${theme.text} hover:opacity-80 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-opacity flex items-center gap-1">
+                                <i class="ph-bold ph-plus"></i> Guardar
+                            </button>
+                            <button onclick="editMeta(${meta.id})" title="Editar Cofrinho" class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                                <i class="ph-bold ph-pencil-simple"></i>
+                            </button>
+                            <button onclick="deleteMeta(${meta.id})" title="Apagar Cofrinho" class="p-1.5 text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-colors">
+                                <i class="ph-bold ph-trash"></i>
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="w-full bg-slate-200/80 h-2.5 rounded-full overflow-hidden">
-                        <div class="${theme.bar} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                    <!-- Barra de Progresso -->
+                    <div class="w-full bg-slate-200/70 rounded-full h-2.5 overflow-hidden">
+                        <div class="${theme.bar} h-2.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
                     </div>
                     <div class="flex justify-between text-[11px] font-medium text-slate-400">
-                        <span>Progresso</span>
-                        <span class="${theme.text} font-bold">${pct}%</span>
+                        <span>${pct}% concluído</span>
+                        <span>Falta ${formatMoney(Math.max(0, meta.alvo - meta.atual))}</span>
                     </div>
                 </div>`;
             }).join('');
         }
 
-        function renderResumoCategorias(totalDespesas) {
-            const container = document.getElementById('resumo-categorias');
+        function renderCategoriasResumo() {
+            const container = document.getElementById('lista-categorias-resumo');
+            const despesas = appData.transacoes.filter(t => t.tipo === 'despesa');
+            const totalDespesas = despesas.reduce((acc, t) => acc + t.valor, 0);
 
             if (totalDespesas === 0) {
-                container.innerHTML = `<div class="text-center py-6 text-slate-400 text-sm">Registe despesas para ver o gráfico por cores.</div>`;
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Sem despesas registadas ainda.</p>`;
                 return;
             }
 
-            const totais = {};
-            appData.transacoes
-                .filter(t => t.tipo === 'despesa')
-                .forEach(t => {
-                    totais[t.categoria] = (totais[t.categoria] || 0) + t.valor;
-                });
+            const totaisPorCat = {};
+            despesas.forEach(t => {
+                totaisPorCat[t.categoria] = (totaisPorCat[t.categoria] || 0) + t.valor;
+            });
 
-            const ordenado = Object.entries(totais).sort((a, b) => b[1] - a[1]);
+            const sorted = Object.entries(totaisPorCat).sort((a, b) => b[1] - a[1]);
 
-            container.innerHTML = ordenado.map(([catKey, valor]) => {
+            container.innerHTML = sorted.map(([catKey, valor]) => {
                 const cat = CATEGORIAS[catKey] || CATEGORIAS.lazer;
                 const pct = Math.round((valor / totalDespesas) * 100);
 
@@ -1095,17 +1232,18 @@
                             <span class="w-2.5 h-2.5 rounded-full ${cat.corBar}"></span>
                             <span class="font-semibold text-slate-700">${cat.nome}</span>
                         </div>
-                        <div class="text-slate-600">
-                            <strong class="text-slate-900">${formatMoney(valor)}</strong> <span class="text-slate-400">(${pct}%)</span>
+                        <div class="font-bold text-slate-900">
+                            ${formatMoney(valor)} <span class="text-slate-400 font-normal">(${pct}%)</span>
                         </div>
                     </div>
-                    <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                        <div class="${cat.corBar} h-full rounded-full" style="width: ${pct}%"></div>
+                    <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                        <div class="${cat.corBar} h-2 rounded-full" style="width: ${pct}%"></div>
                     </div>
                 </div>`;
             }).join('');
         }
 
+        // Navegação rápida em abas
         window.switchTab = function(tab) {
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.className = 'tab-btn bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all flex items-center gap-1.5';
@@ -1136,6 +1274,7 @@
             }
         };
 
+        // Inicialização
         window.addEventListener('DOMContentLoaded', () => {
             initSelects();
             initCloudSync();
@@ -1143,3 +1282,4 @@
     </script>
 </body>
 </html>
+```
